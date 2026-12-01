@@ -20,9 +20,6 @@ from skimage import measure
 import os
 
 
-
-
-
 #check for or create results folder
 cwd = os.getcwd()
 results = os.path.join(cwd, 'cropped_tifs')
@@ -49,7 +46,7 @@ for image_name in os.listdir(dir_path):
     assert img is not None, "file could not be read, check with os.path.exists()"
 
 
-    y1, y2, x1, x2 = 675, 3180, 1392, 3756
+    y1, y2, x1, x2 = 500, 3080, 1392, 3756
     crop = img[y1:y2, x1:x2]
 
     

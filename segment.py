@@ -38,14 +38,19 @@ def threshold(thresh_img, pixel_neighborhood, C):
     threshed = (255-threshed)
 
 
-    #remove background noise by keeping the largest white portion
+    #remove background noise by keeping only the root segmented
+    #use solidity to determine the least solid
     input_mask = threshed
     labels_mask = measure.label(input_mask)                       
     regions = measure.regionprops(labels_mask)
-    regions.sort(key=lambda x: x.area, reverse=True)
     if len(regions) > 1:
-        for rg in regions[1:]:
-            labels_mask[rg.coords[:,0], rg.coords[:,1]] = 0
+        h, w = labels_mask.shape
+        roi = labels_mask[:int(.2*h), int(.3*w):int(.7*w)]  #region of interest: top-centre, where the root crown sits
+        by_solidity = max(regions, key=lambda x: x.area * (1 - x.solidity)).label
+        by_roi = np.bincount(roi[roi > 0]).argmax() if roi.any() else by_solidity
+        if by_solidity != by_roi:
+            print("  solidity and ROI disagree, using ROI")
+        labels_mask[labels_mask != by_roi] = 0
     labels_mask[labels_mask!=0] = 1
     mask = labels_mask
     
