@@ -46,7 +46,7 @@ for image_name in os.listdir(dir_path):
     assert img is not None, "file could not be read, check with os.path.exists()"
 
 
-    y1, y2, x1, x2 = 500, 3080, 1392, 3756
+    y1, y2, x1, x2 = 600, 3180, 1092, 4256
     crop = img[y1:y2, x1:x2]
 
     

@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -36,6 +37,14 @@ def threshold(thresh_img, pixel_neighborhood, C):
     threshed = remove_outliers(cv2.adaptiveThreshold(thresh_img,255,cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\
             cv2.THRESH_BINARY, pixel_neighborhood , C), 100)
     threshed = (255-threshed)
+
+
+    #flatten the background, then global (Otsu) threshold to solidly capture thick roots, and combine with the adaptive result
+    small = cv2.resize(thresh_img, None, fx=.1, fy=.1)
+    bg = cv2.resize(cv2.GaussianBlur(cv2.morphologyEx(small, cv2.MORPH_CLOSE, np.ones((21,21), np.uint8)), (0,0), 3), thresh_img.shape[::-1])
+    flat = cv2.divide(thresh_img, bg, scale=255)
+    thick = remove_outliers(cv2.threshold(flat, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1], 100)
+    threshed = cv2.bitwise_or(threshed, thick)
 
 
     #remove background noise by keeping only the root segmented
@@ -101,3 +110,5 @@ for image_name in os.listdir(dir_path):
     cv2.imwrite(save_path, thick_thresh)
     
 print("Finished")
+
+
